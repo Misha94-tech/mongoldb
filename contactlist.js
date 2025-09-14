@@ -1,34 +1,27 @@
-// Connexion à la base de données "contact"
-// (À exécuter dans Mongosh ou dans ton code Node.js avec MongoDB)
+// contactlist.js
+const { MongoClient } = require("mongodb");
 
-use contact;
+const uri = "mongodb+srv://misha:<Bella&edi94>@cluster0.7ecw0hf.mongodb.net/contact?retryWrites=true&w=majority";
 
-// Insérer plusieurs contacts
-db.contactlist.insertMany([
-  { lastName: "Ben", firstName: "Moris", email: "ben@gmail.com", age: 26 },
-  { lastName: "Kefi", firstName: "Seif", email: "kefi@gmail.com", age: 15 },
-  { lastName: "Emilie", firstName: "brouge", email: "emilie.b@gmail.com", age: 40 },
-  { lastName: "Alex", firstName: "brown", age: 4 },
-  { lastName: "Denzel", firstName: "Washington", age: 3 }
-]);
+async function main() {
+  const client = new MongoClient(uri);
+  try {
+    await client.connect();
+    console.log("Connected to MongoDB Atlas!");
 
-// Afficher tous les contacts
-db.contactlist.find().pretty();
+    const db = client.db("contact");
+    const collection = db.collection("contactlist");
 
-// Trouver un contact par son ID
-db.contactlist.find({ _id: ObjectId("68c6cd0a64cc11d1c9915b4f") }).pretty();
+    // Example: find all documents
+    const contacts = await collection.find().toArray();
+    console.log(contacts);
 
-// Trouver les contacts âgés de plus de 18 ans
-db.contactlist.find({ age: { $gt: 18 } }).pretty();
+  } catch (err) {
+    console.error(err);
+  } finally {
+    await client.close();
+  }
+}
 
-// Mettre à jour le prénom d’un contact
-db.contactlist.updateOne(
-  { firstName: "Seif", lastName: "Kefi" },
-  { $set: { firstName: "Anis" } }
-);
+main();
 
-// Supprimer les contacts de moins de 5 ans
-db.contactlist.deleteMany({ age: { $lt: 5 } });
-
-// Afficher le résultat final
-db.contactlist.find().pretty();
